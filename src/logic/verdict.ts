@@ -745,6 +745,8 @@ function singleVerdict(
   const { same } = context;
   // attachments not read beside it (QL-06): after the German lines, before the technical ones
   const unread = unreadLines(analysis, true);
+  // F36: a gross invoice gets a hint
+  const gross = context.invoices.some((i) => i.part.grossAmounts) ? [TEXTS.grossInvoice] : [];
   switch (invoice.einordnung) {
     case 'eRechnung': {
       const hint = invoice.profile.entry?.hint ? [invoice.profile.entry.hint] : [];
@@ -758,6 +760,7 @@ function singleVerdict(
             ...sourceLines(context.invoices, inPdf),
             ...hint,
             ...same,
+            ...gross,
             ...format.german,
             ...rules,
             ...unread,
@@ -770,7 +773,7 @@ function singleVerdict(
       // irregularities (step 3a), the same data twice (F27) and attachments not read (QL-06);
       // G-3: the headline says so
       const pflicht = pflichtLines(invoice);
-      const warn = [rules, pflicht, same, unread].some((lines) => lines.length > 0);
+      const warn = [rules, pflicht, same, unread, gross].some((lines) => lines.length > 0);
       return {
         tone: warn ? 'warn' : 'ok',
         headline: fill(warn ? TEXTS.eRechnungHints : TEXTS.eRechnung, { spec: invoice.specLabel }),
@@ -778,6 +781,7 @@ function singleVerdict(
           ...sourceLines(context.invoices, inPdf),
           ...hint,
           ...same,
+          ...gross,
           ...pflicht,
           ...rules,
           ...unread,
@@ -818,6 +822,7 @@ function singleVerdict(
             : TEXTS.missingSpec,
           TEXTS.shownAnyway,
           ...same,
+          ...gross,
           ...format.german,
           ...rules,
           ...unread,

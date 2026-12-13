@@ -301,8 +301,9 @@ tags** (Tobias 2026-11-14: cloud sessions cannot push tags and nothing reads the
 ## Known Limitations
 
 - **Two states (0.11.0):** the choice does not switch by itself on 04.01.2027, and the tool cannot tell from a
-  file which version it was written with (same identifiers). Gross-price fields of 2.6 (F36) and the new warning
-  BR-FXEXT-CO-32 are not shown.
+  file which version it was written with (same identifiers). A gross invoice is named (F36) only where the file
+  carries the amounts including VAT of 2.6 EXTENDED (not FeRD's own sample E26, which only says so in a note);
+  the amounts themselves and the new warning BR-FXEXT-CO-32 are not shown.
 - **In development** — all steps of the plan are built (1a–3a) plus the access notice, the Impressum/privacy links and the Kanzlei colours. **Online since 2026-11-15** (Freigabe run, bunny.net): the public zone carries **0.10.5** (Freigabe upload 2026-11-18 07:40 Berlin time, commit `b5bd5d4`, record `auslieferung/oeffentlich.json` in the private repo; read back 2026-11-23). The test frame copy `b102560` (merge `86bf233`) changes only the test version.
 - **Calculation rules (3a)** are a selection (BR-CO-10 … -17, breakdown per category/rate), not a
   validator: no BR-DE/XRechnung rules, no line-level rules (price × quantity), no currency
@@ -412,8 +413,9 @@ tags** (Tobias 2026-11-14: cloud sessions cannot push tags and nothing reads the
 
 **2026-12-13 — version 0.11.0 (built on the Kanzlei PC at Tobias' request, „solange wir von hier aus
 hochladen müssen“):** the checker has two states, „Stand heute“ and „Stand 04.01.2027“
-(ZUGFeRD 2.6 / Factur-X 1.10, package in the private repo, samples in `ferd-2.6/` there). Open: F36
-(gross invoices); **from 04.01.2027** decide what „Stand heute“ means then (`DEFAULT_STAND` and the
+(ZUGFeRD 2.6 / Factur-X 1.10, package in the private repo, samples in `ferd-2.6/` there). F36: a gross invoice gets a hint
+(decided by Tobias 2026-12-13); the choice does not switch by itself („ab 04.01.2027 ok“);
+**from 04.01.2027** decide what „Stand heute“ means then (`DEFAULT_STAND` and the
 texts `standName` / `standNote`).
 
 **2026-11-23 — closed:** 0.10.5 is online (Freigabe upload 2026-11-18 07:40, `b5bd5d4`). Tobias:

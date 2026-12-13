@@ -65,6 +65,8 @@ export interface InvoicePart {
    * empty where the invoice has none
    */
   thirdPartyPayments?: string[];
+  /** CII only: the file states amounts including VAT (gross invoice, ZUGFeRD 2.6 EXTENDED; F36) */
+  grossAmounts?: boolean;
 }
 
 export type OtherPartKind = 'otherXml' | 'brokenXml' | 'doctypeXml' | 'tooLargeXml' | 'notXml';

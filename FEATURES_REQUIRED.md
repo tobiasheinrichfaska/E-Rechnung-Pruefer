@@ -46,6 +46,8 @@
 - [x] **Zwei Stände** — „Stand heute“ (Voreinstellung, mit Hinweis auf die neuen Formate ab dem 04.01.2027) und
       „Stand 04.01.2027“ (ZUGFeRD 2.6 / Factur-X 1.10); Umschalten prüft dieselbe Datei erneut; das Ergebnis
       und der kopierte Text nennen den Stand
+- [x] **Bruttorechnung** (ZUGFeRD 2.6 EXTENDED, Beträge einschließlich Umsatzsteuer) — ein Hinweis im
+      Ergebnis (F36)
 
 ## Rahmen
 

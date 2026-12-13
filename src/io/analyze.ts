@@ -96,6 +96,12 @@ type XmlOutcome =
 const CII_TX = '/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction';
 const CII_SETTLEMENT = `${CII_TX}/ram:ApplicableHeaderTradeSettlement`;
 
+// F36: the fields of ZUGFeRD 2.6 EXTENDED with an amount including VAT (BT-X-619, -621, -625 to
+// -630). Not the line total BT-X-330, which also stands in ordinary invoices.
+const CII_GROSS = ['IncludedTradeTax', 'ApplicableTradeTax', 'CategoryTradeTax', 'AppliedTradeTax']
+  .map((tax) => `${CII_TX}//ram:${tax}/ram:GrandTotalAmount`)
+  .join(' | ');
+
 /**
  * F29: for Factur-X EXTENDED the line status, the logistics charges and the financial adjustments
  * its calculation rules use (FeRD Schematron 1.09.2, BR-FXEXT-CO-10 … -16 and -08b). Each line and
@@ -164,6 +170,7 @@ function readInvoiceXml(origin: string, bytes: Uint8Array, stand: Stand): XmlOut
             v.trim(),
           )
         : undefined;
+    const gross = syntax.id === 'cii' && valuesAt(doc, CII_GROSS, syntax.namespaces).length > 0;
     return {
       kind: 'invoice',
       part: {
@@ -171,6 +178,7 @@ function readInvoiceXml(origin: string, bytes: Uint8Array, stand: Stand): XmlOut
         syntax: syntax.id,
         header,
         model,
+        ...(gross ? { grossAmounts: true } : {}),
         ...(schema ? { schema } : {}),
         ...(extended ? { extended } : {}),
         ...(thirdPartyPayments ? { thirdPartyPayments } : {}),

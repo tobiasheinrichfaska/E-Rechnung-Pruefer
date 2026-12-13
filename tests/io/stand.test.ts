@@ -5,6 +5,8 @@ import type { PdfJsLike } from '../../src/io/pdf';
 import { valuesOf, groupsOf } from '../../src/logic/model';
 import { STAND_IDS } from '../../src/logic/stand';
 import type { StandId } from '../../src/logic/stand';
+import { TEXTS } from '../../src/logic/texts';
+import { verdictOf } from '../../src/logic/verdict';
 
 // The two states of the rules (stand.ts): what Factur-X 1.10.0 allows and 1.09.2 refuses, on the
 // official CEN example with the changes made here.
@@ -33,6 +35,28 @@ const twoPrices = EXAMPLE.replace(
   '<ram:NetPriceProductTradePrice>',
   '<ram:NetPriceProductTradePrice><ram:TypeCode>AAK</ram:TypeCode><ram:ChargeAmount>11.84</ram:ChargeAmount></ram:NetPriceProductTradePrice><ram:NetPriceProductTradePrice>',
 );
+
+// F36: the category amount including VAT (BT-X-629) in the first VAT breakdown of the header
+const grossAmounts = EXAMPLE.replace(
+  /(<ram:ApplicableHeaderTradeSettlement>[\s\S]*?<ram:ApplicableTradeTax>)/,
+  '$1<ram:GrandTotalAmount>100.00</ram:GrandTotalAmount>',
+);
+
+describe('a gross invoice (F36)', () => {
+  it.each(STAND_IDS)('is named in the verdict, state %s', async (stand) => {
+    expect(grossAmounts).not.toBe(EXAMPLE);
+    const bytes = new TextEncoder().encode(grossAmounts);
+    const verdict = verdictOf(await analyzeFile('a.xml', bytes, noPdfJs, stand));
+    expect(verdict.explanation).toContain(TEXTS.grossInvoice);
+    expect(verdict.tone).not.toBe('ok');
+  });
+
+  it('is not named for an ordinary invoice', async () => {
+    const bytes = new TextEncoder().encode(EXAMPLE);
+    const verdict = verdictOf(await analyzeFile('a.xml', bytes, noPdfJs));
+    expect(verdict.explanation).not.toContain(TEXTS.grossInvoice);
+  });
+});
 
 describe('the two states of the rules', () => {
   it('has changed the example as meant', () => {

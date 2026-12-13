@@ -76,6 +76,9 @@ export const TEXTS = {
     'Das PDF enthält {count} Rechnungs-XML mit unterschiedlichen Daten ({names}). Unklar ist, welche gilt.',
   oneXmlOnly: 'Nach dem Standard (Factur-X/ZUGFeRD) ist nur eine Rechnungs-XML je PDF zulässig.',
   askSupplier: 'Sie könnten beim Lieferanten eine eindeutige Fassung anfordern.',
+  // F36 (Tobias 2026-12-13): only what the FeRD says; the BMF letter itself was not read
+  grossInvoice:
+    'Die Datei nennt Beträge einschließlich Umsatzsteuer (Bruttorechnung). Die FeRD, die das Format ZUGFeRD herausgibt, empfiehlt dafür dringend, Rn.\u00a019 des BMF-Schreibens vom 15.10.2026 zu beachten. Bitte klären Sie das mit Ihrer Kanzlei.',
 
   otherXml: 'XML-Datei ohne bekanntes Rechnungsformat',
   // QU-12: a technical detail, so last in the box (as G-10 for the engine's messages)
