@@ -274,7 +274,7 @@ tags** (Tobias 2026-11-14: cloud sessions cannot push tags and nothing reads the
 
 | Version | Merge commit in `main` | Date       | Content                                                                                          |
 | ------- | ---------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
-| 0.11.0  | (not merged yet)       | 2026-12-13 | Two states: today and from 04.01.2027 (ZUGFeRD 2.6 / Factur-X 1.10)                              |
+| 0.11.0  | `360d5aa`              | 2026-12-13 | Two states: today and from 04.01.2027 (ZUGFeRD 2.6 / Factur-X 1.10)                              |
 | 0.10.5  | `b5bd5d4`              | 2026-11-18 | Quality audit round 6: „Forderungen Dritter“, „im XML keine Zahl“, comparison for screen readers |
 | 0.10.4  | `0da5c9b`              | 2026-11-18 | Quality audit round 5: BR-DEX-09 for XRechnung Extension, e2e with GitHub's font                 |
 | 0.10.3  | `2a5dd51`              | 2026-11-18 | Quality audit round 4: comparison table, Kanzlei-data scan of the history, test frame 288cc85    |
@@ -304,7 +304,7 @@ tags** (Tobias 2026-11-14: cloud sessions cannot push tags and nothing reads the
   file which version it was written with (same identifiers). A gross invoice is named (F36) only where the file
   carries the amounts including VAT of 2.6 EXTENDED (not FeRD's own sample E26, which only says so in a note);
   the amounts themselves and the new warning BR-FXEXT-CO-32 are not shown.
-- **In development** — all steps of the plan are built (1a–3a) plus the access notice, the Impressum/privacy links and the Kanzlei colours. **Online since 2026-11-15** (Freigabe run, bunny.net): the public zone carries **0.10.5** (Freigabe upload 2026-11-18 07:40 Berlin time, commit `b5bd5d4`, record `auslieferung/oeffentlich.json` in the private repo; read back 2026-11-23). The test frame copy `b102560` (merge `86bf233`) changes only the test version.
+- **In development** — all steps of the plan are built (1a–3a) plus the access notice, the Impressum/privacy links and the Kanzlei colours. **Online since 2026-11-15** (bunny.net): the public zone carries **0.11.0** (local upload 2026-12-13, commit `360d5aa`; no record in the private repo, the local script writes none).json` in the private repo; read back 2026-11-23). The test frame copy `b102560` (merge `86bf233`) changes only the test version.
 - **Calculation rules (3a)** are a selection (BR-CO-10 … -17, breakdown per category/rate), not a
   validator: no BR-DE/XRechnung rules, no line-level rules (price × quantity), no currency
   conversion (BT-111). For **Factur-X EXTENDED** the FeRD forms are rebuilt (F29,
@@ -411,7 +411,7 @@ tags** (Tobias 2026-11-14: cloud sessions cannot push tags and nothing reads the
 
 ## Status / next step
 
-**2026-12-13 — version 0.11.0 (built on the Kanzlei PC at Tobias' request, „solange wir von hier aus
+**2026-12-13 — version 0.11.0, merged (PR #43) and online the same day (local upload, `360d5aa`; built on the Kanzlei PC at Tobias' request, „solange wir von hier aus
 hochladen müssen“):** the checker has two states, „Stand heute“ and „Stand 04.01.2027“
 (ZUGFeRD 2.6 / Factur-X 1.10, package in the private repo, samples in `ferd-2.6/` there). F36: a gross invoice gets a hint
 (decided by Tobias 2026-12-13); the choice does not switch by itself („ab 04.01.2027 ok“);
