@@ -304,7 +304,7 @@ tags** (Tobias 2026-11-14: cloud sessions cannot push tags and nothing reads the
   file which version it was written with (same identifiers). A gross invoice is named (F36) only where the file
   carries the amounts including VAT of 2.6 EXTENDED (not FeRD's own sample E26, which only says so in a note);
   the amounts themselves and the new warning BR-FXEXT-CO-32 are not shown.
-- **In development** — all steps of the plan are built (1a–3a) plus the access notice, the Impressum/privacy links and the Kanzlei colours. **Online since 2026-11-15** (bunny.net): the public zone carries **0.11.0** (local upload 2026-12-13, commit `360d5aa`; no record in the private repo, the local script writes none).json` in the private repo; read back 2026-11-23). The test frame copy `b102560` (merge `86bf233`) changes only the test version.
+- **In development** — all steps of the plan are built (1a–3a) plus the access notice, the Impressum/privacy links and the Kanzlei colours. **Online since 2026-11-15** (bunny.net): the public zone carries **0.11.0** (local upload 2026-12-13, commit `360d5aa`; no record in the private repo, the local script writes none).json`in the private repo; read back 2026-11-23). The test frame copy`b102560`(merge`86bf233`) changes only the test version.
 - **Calculation rules (3a)** are a selection (BR-CO-10 … -17, breakdown per category/rate), not a
   validator: no BR-DE/XRechnung rules, no line-level rules (price × quantity), no currency
   conversion (BT-111). For **Factur-X EXTENDED** the FeRD forms are rebuilt (F29,
