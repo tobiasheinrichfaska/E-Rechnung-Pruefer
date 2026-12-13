@@ -27,6 +27,8 @@ export interface ResultTextInput {
   fileName: string;
   date: string;
   time: string;
+  /** Which state of the rules was used, e.g. "Stand heute" */
+  stand?: string | undefined;
   verdict: Verdict;
   /** F27: what differs between two invoice XML ("Unterschiedlich: …"), after the first line */
   differing?: string | undefined;
@@ -45,6 +47,7 @@ export function resultText(input: ResultTextInput): string {
   return [
     TEXTS.copyTitle,
     fill(TEXTS.checkedFile, { name: input.fileName, date: input.date, time: input.time }),
+    ...(input.stand ? [fill(TEXTS.checkedStand, { stand: input.stand })] : []),
     '',
     fill(TEXTS.copyHeadline, { headline: input.verdict.headline }),
     ...(first !== undefined ? [first] : []),

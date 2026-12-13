@@ -19,6 +19,19 @@ export const TEXTS = {
     'Technische Erstprüfung, keine steuerliche Prüfung: Das Tool liest nur die Daten der Datei und beurteilt nicht, ob die Rechnung steuerlich richtig ist. Maßgeblich sind die Daten in der XML. Bei Fragen wenden Sie sich an Ihre Kanzlei.',
   fixedNoticeGeneral:
     'Technische Erstprüfung, keine steuerliche Prüfung: Das Tool liest nur die Daten der Datei und beurteilt nicht, ob die Rechnung steuerlich richtig ist. Bei Fragen wenden Sie sich an Ihre Kanzlei.',
+  // The choice of the rules (Tobias 2026-12-13), stand.ts
+  standLegend: 'Nach welchem Stand prüfen?',
+  standName: {
+    heute: 'Stand heute',
+    ab2027: 'Stand 04.01.2027',
+  },
+  standNote: {
+    heute:
+      'Geprüft wird nach den heutigen Formaten (ZUGFeRD 2.5.2 / Factur-X 1.09.2). Ab dem 04.01.2027 gelten neue Formate (ZUGFeRD 2.6 / Factur-X 1.10): Solche Rechnungen prüfen Sie mit „Stand 04.01.2027“.',
+    ab2027:
+      'Geprüft wird nach den neuen Formaten (ZUGFeRD 2.6 / Factur-X 1.10), die ab dem 04.01.2027 gelten.',
+  },
+  checkedStand: 'Geprüft nach: {stand}',
   // G-6: what the tool shows, before a file is chosen
   introPoints: [
     'ob es eine E-Rechnung ist,',
@@ -63,6 +76,9 @@ export const TEXTS = {
     'Das PDF enthält {count} Rechnungs-XML mit unterschiedlichen Daten ({names}). Unklar ist, welche gilt.',
   oneXmlOnly: 'Nach dem Standard (Factur-X/ZUGFeRD) ist nur eine Rechnungs-XML je PDF zulässig.',
   askSupplier: 'Sie könnten beim Lieferanten eine eindeutige Fassung anfordern.',
+  // F36 (Tobias 2026-12-13): only what the FeRD says; the BMF letter itself was not read
+  grossInvoice:
+    'Die Datei nennt Beträge einschließlich Umsatzsteuer (Bruttorechnung). Die FeRD, die das Format ZUGFeRD herausgibt, empfiehlt dafür dringend, Rn.\u00a019 des BMF-Schreibens vom 15.10.2026 zu beachten. Bitte klären Sie das mit Ihrer Kanzlei.',
 
   otherXml: 'XML-Datei ohne bekanntes Rechnungsformat',
   // QU-12: a technical detail, so last in the box (as G-10 for the engine's messages)

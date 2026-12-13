@@ -8,6 +8,8 @@ import { accessGateNeeded, accessToken } from '../logic/accessGate';
 import type { Analysis } from '../logic/analysis';
 import { checkPflichtangaben } from '../logic/check';
 import { germanMoment } from '../logic/dates';
+import { DEFAULT_STAND } from '../logic/stand';
+import type { StandId } from '../logic/stand';
 import { TEXTS, fill } from '../logic/texts';
 import { differingLine, pflichtModel, rulesOf, verdictOf, xmlCounts } from '../logic/verdict';
 import { resultText } from '../logic/zusammenfassung';
@@ -16,6 +18,7 @@ import { AccessGate } from './AccessGate';
 import { DropZone } from './DropZone';
 import { Footer } from './Footer';
 import { Line, ResultView } from './ResultView';
+import { StandWahl } from './StandWahl';
 
 /** The one short sentence a screen reader announces (never the whole result). */
 function announcement(state: State): string {
@@ -48,6 +51,7 @@ function textOf(state: Done): string {
   const pflicht = model ? checkPflichtangaben(model) : undefined;
   return resultText({
     fileName: state.analysis.fileName,
+    stand: TEXTS.standName[state.stand],
     ...germanMoment(state.checkedAt),
     verdict: state.verdict,
     differing:
@@ -83,7 +87,14 @@ async function copyText(text: string): Promise<boolean> {
 type State =
   | { step: 'idle' }
   | { step: 'checking'; fileName: string }
-  | { step: 'done'; analysis: Analysis; verdict: Verdict; checkedAt: Date; count: number }
+  | {
+      step: 'done';
+      analysis: Analysis;
+      verdict: Verdict;
+      checkedAt: Date;
+      count: number;
+      stand: StandId;
+    }
   | { step: 'failed'; fileName: string; message: string };
 
 /**
@@ -139,10 +150,16 @@ function Checker({ focusTitle = false }: { focusTitle?: boolean }) {
   // G-4: the outcome of "Ergebnis als Text kopieren", said in the status line
   const [copied, setCopied] = useState<boolean | undefined>(undefined);
 
+  // Which state of the rules applies; not stored, every visit starts with today's (storage rule)
+  const [stand, setStand] = useState<StandId>(DEFAULT_STAND);
+  // The file of the result, checked again when the state is switched
+  const last = useRef<{ file: File; count: number }>(undefined);
+
   const [pageDrag, setPageDrag] = useState(false);
   const dragEnd = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const check = async (file: File, count = 1) => {
+  const check = async (file: File, count = 1, chosen: StandId = stand) => {
+    last.current = { file, count };
     setCopied(undefined);
     const done = (analysis: Analysis) =>
       setState({
@@ -151,6 +168,7 @@ function Checker({ focusTitle = false }: { focusTitle?: boolean }) {
         verdict: verdictOf(analysis),
         checkedAt: new Date(),
         count,
+        stand: chosen,
       });
     if (file.size > MAX_FILE_BYTES) {
       // Decided by the size alone, without reading the file into memory (audit 2026-11-14, S-04)
@@ -167,7 +185,7 @@ function Checker({ focusTitle = false }: { focusTitle?: boolean }) {
       return;
     }
     try {
-      done(await analyzeFile(file.name, bytes, loadPdfJs));
+      done(await analyzeFile(file.name, bytes, loadPdfJs, chosen));
     } catch (error) {
       // Never swallow: an unexpected error is shown with its message.
       setState({
@@ -191,6 +209,7 @@ function Checker({ focusTitle = false }: { focusTitle?: boolean }) {
   // Keyboard and screen-reader users land on the result; the button they used was disabled
   // during the check, so the focus would otherwise fall back to the page (audit 2026-11-14, U-04)
   useEffect(() => {
+    if (document.activeElement?.closest('.stand-wahl')) return;
     if (state.step === 'done' || state.step === 'failed') {
       result.current?.querySelector<HTMLElement>('[data-testid="headline"]')?.focus();
     }
@@ -266,6 +285,15 @@ function Checker({ focusTitle = false }: { focusTitle?: boolean }) {
         </div>
       )}
 
+      <StandWahl
+        stand={stand}
+        disabled={busy}
+        onChange={(chosen) => {
+          setStand(chosen);
+          if (last.current) void check(last.current.file, last.current.count, chosen);
+        }}
+      />
+
       <DropZone
         onFile={(file, count) => void check(file, count)}
         disabled={busy}
@@ -287,6 +315,9 @@ function Checker({ focusTitle = false }: { focusTitle?: boolean }) {
                 name: state.analysis.fileName,
                 ...germanMoment(state.checkedAt),
               })}
+            </p>
+            <p className="status" data-testid="checked-stand">
+              {fill(TEXTS.checkedStand, { stand: TEXTS.standName[state.stand] })}
             </p>
             {state.count > 1 && (
               <p className="hint" data-testid="only-first">

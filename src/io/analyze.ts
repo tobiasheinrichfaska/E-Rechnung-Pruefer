@@ -15,10 +15,12 @@ import type {
 import { coreValues, first, normalize } from '../logic/model';
 import { profileOf } from '../logic/profiles';
 import { looksLikeHtml, looksLikeSvg, looksLikeXml } from '../logic/prolog';
+import { DEFAULT_STAND, STANDS } from '../logic/stand';
+import type { Stand, StandId } from '../logic/stand';
 import { syntaxOf } from '../logic/syntax';
 import type { SyntaxEntry } from '../logic/syntax';
-import { TEXTS } from '../logic/texts';
-import { SCHEMA_ENTRIES, SCHEMA_FILES } from './schemas';
+import { TEXTS, fill } from '../logic/texts';
+import { SCHEMA_ENTRIES, SCHEMA_FILES, facturxEntries } from './schemas';
 import { extractModel } from './extract';
 import { MAX_PDF_BYTES, readPdfAttachments } from './pdf';
 import type { PdfJsLike } from './pdf';
@@ -37,15 +39,19 @@ function schemaCheck(
   doc: XmlDocument,
   syntax: SyntaxEntry,
   specId: string | undefined,
+  stand: Stand,
 ): SchemaResult | undefined {
   if (!syntax.schema) return undefined;
   // the FeRD profile schemas are CII schemas: a UBL invoice with the EN 16931 identifier keeps UBL
   const own = syntax.id === 'cii' ? profileOf(specId).entry?.ownSchema : undefined;
-  const schema = own?.label ?? syntax.schema.label;
+  const schema = own ? fill(own.label, { version: stand.facturx }) : syntax.schema.label;
   if (own && !own.entry) {
     return { schema, checked: false, reason: TEXTS.schemaOwnProfile, problems: [], count: 0 };
   }
-  const validator = xsdValidator(SCHEMA_ENTRIES[own?.entry ?? syntax.schema.entry], SCHEMA_FILES);
+  const entry = own?.entry
+    ? facturxEntries(stand.facturx)[own.entry]
+    : SCHEMA_ENTRIES[syntax.schema.entry];
+  const validator = xsdValidator(entry, SCHEMA_FILES);
   const { problems, count } = schemaProblems(doc, validator, MAX_SCHEMA_PROBLEMS);
   return { schema, checked: true, problems, count };
 }
@@ -90,6 +96,12 @@ type XmlOutcome =
 const CII_TX = '/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction';
 const CII_SETTLEMENT = `${CII_TX}/ram:ApplicableHeaderTradeSettlement`;
 
+// F36: the fields of ZUGFeRD 2.6 EXTENDED with an amount including VAT (BT-X-619, -621, -625 to
+// -630). Not the line total BT-X-330, which also stands in ordinary invoices.
+const CII_GROSS = ['IncludedTradeTax', 'ApplicableTradeTax', 'CategoryTradeTax', 'AppliedTradeTax']
+  .map((tax) => `${CII_TX}//ram:${tax}/ram:GrandTotalAmount`)
+  .join(' | ');
+
 /**
  * F29: for Factur-X EXTENDED the line status, the logistics charges and the financial adjustments
  * its calculation rules use (FeRD Schematron 1.09.2, BR-FXEXT-CO-10 … -16 and -08b). Each line and
@@ -122,7 +134,7 @@ export function extendedAmounts(
   };
 }
 
-function readInvoiceXml(origin: string, bytes: Uint8Array): XmlOutcome {
+function readInvoiceXml(origin: string, bytes: Uint8Array, stand: Stand): XmlOutcome {
   const read = readXml(bytes);
   if (!read.ok) {
     if (read.issue === 'doctype') return { kind: 'doctype' };
@@ -142,12 +154,12 @@ function readInvoiceXml(origin: string, bytes: Uint8Array): XmlOutcome {
     }
     const model = normalize(raw, { ubl: syntax.id !== 'cii' });
     const header = coreValues(model);
-    const schema = schemaCheck(doc, syntax, first(header, 'BT-24'));
+    const schema = schemaCheck(doc, syntax, first(header, 'BT-24'), stand);
     // F29: the FeRD rules of Factur-X 1.09.2 EXTENDED (ZUGFeRD 2.0 EXTENDED keeps BR-CO-14 only)
     const extended =
       syntax.id === 'cii' &&
       profileOf(first(header, 'BT-24')).entry?.ownSchema?.entry === 'facturxExtended'
-        ? extendedAmounts(doc, syntax.namespaces)
+        ? { ...extendedAmounts(doc, syntax.namespaces), minorUnitTax: stand.minorUnitTax }
         : undefined;
     // R5-L-01: BR-DEX-09 of XRechnung 3.0 with Extension (UBL Invoice) adds the payments of third
     // parties to the amount due, as XRechnung-UBL-validation.xsl 3.0.2 sums
@@ -158,6 +170,7 @@ function readInvoiceXml(origin: string, bytes: Uint8Array): XmlOutcome {
             v.trim(),
           )
         : undefined;
+    const gross = syntax.id === 'cii' && valuesAt(doc, CII_GROSS, syntax.namespaces).length > 0;
     return {
       kind: 'invoice',
       part: {
@@ -165,6 +178,7 @@ function readInvoiceXml(origin: string, bytes: Uint8Array): XmlOutcome {
         syntax: syntax.id,
         header,
         model,
+        ...(gross ? { grossAmounts: true } : {}),
         ...(schema ? { schema } : {}),
         ...(extended ? { extended } : {}),
         ...(thirdPartyPayments ? { thirdPartyPayments } : {}),
@@ -179,7 +193,9 @@ export async function analyzeFile(
   fileName: string,
   bytes: Uint8Array,
   loadPdfJs: () => Promise<PdfJsLike>,
+  standId: StandId = DEFAULT_STAND,
 ): Promise<Analysis> {
+  const stand = STANDS[standId];
   const base = { fileName, invoices: [], others: [] };
   if (bytes.byteLength === 0) {
     return { ...base, kind: 'unknown', problem: { kind: 'empty', problems: [] } };
@@ -187,7 +203,7 @@ export async function analyzeFile(
   const kind = fileKindOf(bytes);
 
   if (kind === 'xml') {
-    const outcome = readInvoiceXml(fileName, bytes);
+    const outcome = readInvoiceXml(fileName, bytes, stand);
     switch (outcome.kind) {
       case 'invoice':
         return { ...base, kind, invoices: [outcome.part] };
@@ -227,7 +243,7 @@ export async function analyzeFile(
         others.push({ origin: attachment.name, kind: 'notXml' });
         continue;
       }
-      const outcome = readInvoiceXml(attachment.name, attachment.bytes);
+      const outcome = readInvoiceXml(attachment.name, attachment.bytes, stand);
       if (outcome.kind === 'invoice') invoices.push(outcome.part);
       else if (outcome.kind === 'other') {
         others.push({ origin: attachment.name, kind: 'otherXml', root: outcome.root });

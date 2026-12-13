@@ -20,8 +20,8 @@ describe('the bundled schemas', () => {
   it('are the official files: the SHA-256 of every schemas/**/*.xsd is in docs/quellen.md', () => {
     const sources = readFileSync(join(ROOT, 'docs', 'quellen.md'), 'utf8');
     const files = xsdFiles(join(ROOT, 'schemas'));
-    // UBL 2.1 (16), CII D16B (4), Factur-X 1.09.2 MINIMUM … EXTENDED (5 × 4)
-    expect(files).toHaveLength(40);
+    // UBL 2.1 (16), CII D16B (4), Factur-X 1.09.2 and 1.10.0 MINIMUM … EXTENDED (2 × 5 × 4)
+    expect(files).toHaveLength(60);
     const unrecorded = files
       .filter((path) => {
         const sum = createHash('sha256').update(readFileSync(path)).digest('hex');

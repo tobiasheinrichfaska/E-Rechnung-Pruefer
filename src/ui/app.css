@@ -104,6 +104,38 @@ button.primary:disabled {
   cursor: default;
 }
 
+/* The choice of the rules (StandWahl.tsx): two radio buttons side by side, wrapping on phones */
+.stand-wahl {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 16px;
+  margin: 0 0 16px;
+  min-width: 0;
+}
+
+.stand-wahl legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.stand-optionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+
+.stand-optionen label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.stand-wahl .hint {
+  margin: 4px 0 0;
+}
+
 .status {
   color: var(--muted);
   margin: 0 0 8px;

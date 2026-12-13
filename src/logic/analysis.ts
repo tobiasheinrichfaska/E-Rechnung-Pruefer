@@ -43,6 +43,8 @@ export interface ExtendedAmounts {
   logistics: { amount: string; category: string; rate: string }[];
   /** Financial adjustments (SpecifiedFinancialAdjustment/ActualAmount), as written */
   adjustments: string[];
+  /** BR-FXEXT-S-09b rounds to the minor unit of the currency (Factur-X 1.10.0, stand.ts) */
+  minorUnitTax?: boolean;
 }
 
 export interface InvoicePart {
@@ -63,6 +65,8 @@ export interface InvoicePart {
    * empty where the invoice has none
    */
   thirdPartyPayments?: string[];
+  /** CII only: the file states amounts including VAT (gross invoice, ZUGFeRD 2.6 EXTENDED; F36) */
+  grossAmounts?: boolean;
 }
 
 export type OtherPartKind = 'otherXml' | 'brokenXml' | 'doctypeXml' | 'tooLargeXml' | 'notXml';

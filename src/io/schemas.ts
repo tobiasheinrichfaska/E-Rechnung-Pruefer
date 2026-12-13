@@ -1,4 +1,6 @@
 // The official XSD files, bundled as text (see schemas/README.md for origin and licences).
+import type { Stand } from '../logic/stand';
+
 const raw = import.meta.glob('../../schemas/**/*.xsd', {
   query: '?raw',
   import: 'default',
@@ -14,11 +16,21 @@ export const SCHEMA_ENTRIES = {
   ublInvoice: 'ubl-2.1/maindoc/UBL-Invoice-2.1.xsd',
   ublCreditNote: 'ubl-2.1/maindoc/UBL-CreditNote-2.1.xsd',
   ciiD16B: 'cii-d16b/CrossIndustryInvoice_100pD16B.xsd',
-  // Step 2a: FeRD ZUGFeRD 2.5.2 / Factur-X 1.09.2, profile EXTENDED (Apache-2.0)
-  facturxExtended: 'factur-x-1.09.2-extended/Factur-X_1.09.2_EXTENDED.xsd',
-  // F28 (Tobias 2026-11-14): the other profiles against their own, stricter FeRD schema
-  facturxMinimum: 'factur-x-1.09.2-minimum/Factur-X_1.09.2_MINIMUM.xsd',
-  facturxBasicWl: 'factur-x-1.09.2-basicwl/Factur-X_1.09.2_BASICWL.xsd',
-  facturxBasic: 'factur-x-1.09.2-basic/Factur-X_1.09.2_BASIC.xsd',
-  facturxEn16931: 'factur-x-1.09.2-en16931/Factur-X_1.09.2_EN16931.xsd',
 } as const;
+
+const profileEntry = (version: Stand['facturx'], folder: string, file: string) =>
+  `factur-x-${version}-${folder}/Factur-X_${version}_${file}.xsd`;
+
+/**
+ * The FeRD schema of each Factur-X profile (Apache-2.0), per Factur-X version: EXTENDED goes beyond
+ * CII D16B (step 2a), the others are stricter than it (F28, Tobias 2026-11-14).
+ */
+export function facturxEntries(version: Stand['facturx']) {
+  return {
+    facturxMinimum: profileEntry(version, 'minimum', 'MINIMUM'),
+    facturxBasicWl: profileEntry(version, 'basicwl', 'BASICWL'),
+    facturxBasic: profileEntry(version, 'basic', 'BASIC'),
+    facturxEn16931: profileEntry(version, 'en16931', 'EN16931'),
+    facturxExtended: profileEntry(version, 'extended', 'EXTENDED'),
+  } as const;
+}

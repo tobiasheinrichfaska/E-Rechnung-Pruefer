@@ -111,6 +111,46 @@ Abweichung vom Profil-Schema.
 | `en16931` | `…_ReusableAggregateBusinessInformationEntity_100.xsd` | `d6bf8e38c3d5595c670655ccb7ee89655ae244943aaf09a31758160caabc7894` |
 | `en16931` | `…_UnqualifiedDataType_100.xsd`                        | `60ee4d11da40c7ec42a4da1fb77b5d7bbffcdce42afd863fcd9da9334765315c` |
 
+### ZUGFeRD 2.6 / Factur-X 1.10 (13.12.2026)
+
+Von Tobias am 13.12.2026 von der FeRD-Seite geladen: `ZUGFeRD_2.6.0_DE.zip` (Paket vom 02.12.2026,
+gültig ab 04.01.2027, im privaten Repo unter `ferd-paket/`), SHA-256
+`9d0ef87845a3cf5b710bfb0cbb10406e7412d417e95c05bad3d15cbaf3b8fd9e`. Die je vier XSD der Ordner
+`Schema/0_` bis `4_Factur-X_1.10.0_…/` unverändert nach `schemas/factur-x-1.10.0-…/` (Apache-2.0 wie
+bei 1.09.2). Sie gelten nur für den Stand 04.01.2027 (`src/logic/stand.ts`).
+
+Verglichen mit 1.09.2 (Schema und Schematron je Profil, maschinell):
+
+- XSD: nur Lockerungen. `ApplicableHeaderTradeDelivery` darf in allen Profilen fehlen; EXTENDED
+  neu `EffectiveNetProductTradePrice`, `TradePriceType/TypeCode`, `TradeTaxType/GrandTotalAmount`,
+  Netto- und Bruttopreis bis zu dreimal (BT-146/BT-148: der ohne `TypeCode`, `src/logic/binding.ts`).
+- Von den nachgebauten FeRD-Regeln ändert sich inhaltlich nur `BR-FXEXT-S-09b` (Rundung auf die
+  kleinste Währungseinheit, mindestens eine Einheit Toleranz, `src/logic/rulesExtended.ts`).
+  `BR-FXEXT-CO-32` ist neu, aber nur eine Warnung und wird nicht nachgebaut.
+
+| Datei                                                                                                             | SHA-256                                                            |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `Factur-X_1.10.0_MINIMUM.xsd`                                                                                     | `164ff37f4b177ea8da012da034d05801699928bceae8b6efb2a674883d619f33` |
+| `Factur-X_1.10.0_MINIMUM_urn_un_unece_uncefact_data_standard_QualifiedDataType_100.xsd`                           | `c65c4929cb6f51d59aec498851a9026f0a915555555b1c3e5eafd99f191be5f5` |
+| `Factur-X_1.10.0_MINIMUM_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd`  | `55adc8c904539344ed437c6fe9fe90f2ba8572e3fd6dea343b462e542116211a` |
+| `Factur-X_1.10.0_MINIMUM_urn_un_unece_uncefact_data_standard_UnqualifiedDataType_100.xsd`                         | `786a0464b95bd2869eead66373647b43e4f9f3ecf051c3b22f27b77c53c6b8fe` |
+| `Factur-X_1.10.0_BASICWL.xsd`                                                                                     | `eae0aec9fcc2c06d6e10fec5e1f41ea6e8c08b91f05864b768b553b8dc61fa32` |
+| `Factur-X_1.10.0_BASICWL_urn_un_unece_uncefact_data_standard_QualifiedDataType_100.xsd`                           | `5d72dd3f0df511b2994ea41b199685f9cc538e9ce57d50c84d21988fe1455c6e` |
+| `Factur-X_1.10.0_BASICWL_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd`  | `1fed32ac7d5eb13fcdff66b096daae6137e38713cd0efa63d4022ede8f824471` |
+| `Factur-X_1.10.0_BASICWL_urn_un_unece_uncefact_data_standard_UnqualifiedDataType_100.xsd`                         | `4941733b48a710e13d24e7ddf083054723d754493d85eade3f7aa48e4da72b4a` |
+| `Factur-X_1.10.0_BASIC.xsd`                                                                                       | `2736730e6cba148469fe97d49d17f4c9e8f8961ead7b23e951f210e0aa49dbe7` |
+| `Factur-X_1.10.0_BASIC_urn_un_unece_uncefact_data_standard_QualifiedDataType_100.xsd`                             | `5d72dd3f0df511b2994ea41b199685f9cc538e9ce57d50c84d21988fe1455c6e` |
+| `Factur-X_1.10.0_BASIC_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd`    | `65924f902968e6ecff9446abb18c21fde808bbbb6aa64fb9f17f27c97967138e` |
+| `Factur-X_1.10.0_BASIC_urn_un_unece_uncefact_data_standard_UnqualifiedDataType_100.xsd`                           | `0af0317f56fbc6bc4e110ea58627a86b15ddbf45d024501503b946948b8fd3a7` |
+| `Factur-X_1.10.0_EN16931.xsd`                                                                                     | `58be6d005a30bffc6b519d93f35be2a657c87db777ca39419964bf5f955de83c` |
+| `Factur-X_1.10.0_EN16931_urn_un_unece_uncefact_data_standard_QualifiedDataType_100.xsd`                           | `4bd1753b1f078ecc50468ec90e505a63a72c6c1f2449a893f37c72a2e933fe04` |
+| `Factur-X_1.10.0_EN16931_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd`  | `94a85c5299cc9a1877dd749832fbe7b9feeee6b6c290d8b5f13305efd22fe0bc` |
+| `Factur-X_1.10.0_EN16931_urn_un_unece_uncefact_data_standard_UnqualifiedDataType_100.xsd`                         | `1c27eb07db18c2db4fcd8f36c3061434e2ca708f4b17d2d124a10e2e0a9b12b8` |
+| `Factur-X_1.10.0_EXTENDED.xsd`                                                                                    | `360dcbaebdf3f94b7c35fb250a1794515772fcb6941706e97d0beb76ecf887f1` |
+| `Factur-X_1.10.0_EXTENDED_urn_un_unece_uncefact_data_standard_QualifiedDataType_100.xsd`                          | `3c8f1ef3fcc277e86733d6f2ad25be321b4ab00c7a152bc02a6bd1df1292ffde` |
+| `Factur-X_1.10.0_EXTENDED_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd` | `8b9b6774b736c91fe499086a2b299a715c3b89cd841d297ac8a6815a7dc8f818` |
+| `Factur-X_1.10.0_EXTENDED_urn_un_unece_uncefact_data_standard_UnqualifiedDataType_100.xsd`                        | `950ff09e68232b8b7fb2aa126ed5f249ac39bf4b62c8ec8ccb2240cb4e494e69` |
+
 ### ZUGFeRD 1.0 (Recherche 14.11.2026)
 
 Die FeRD bietet ZUGFeRD 1.0 nicht mehr an (Seite „zugferd-10“: „steht nicht mehr zum Download
