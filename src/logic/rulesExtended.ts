@@ -14,6 +14,7 @@
 // breakdowns share category and rate (only the exemption reason tells them apart) the tool does not
 // rebuild that grouping and says "nicht prüfbar" instead of risking a false irregularity.
 import type { ExtendedAmounts } from './analysis';
+import { WHOLE_UNIT_CURRENCIES } from './stand';
 import {
   ZERO,
   abs,
@@ -62,6 +63,7 @@ export const EXTENDED_BREAKDOWN: Readonly<Record<string, string>> = {
 };
 
 const CENT: Decimal = { units: 1n, scale: 2 };
+const ONE: Decimal = { units: 1n, scale: 0 };
 const PERCENT: Decimal = { units: 1n, scale: 2 };
 const round2 = (value: Decimal) => roundTo(value, 2);
 /** |a − b| ≤ 0.01 × count */
@@ -300,14 +302,20 @@ export function checkExtendedRules(model: InvoiceModel, ext: ExtendedAmounts): E
     const breakdownOf = { category, rate, perRate, group: breakdown };
 
     if (category === 'S') {
+      // 1.10.0: rounded to the minor unit of the currency, at least one such unit of tolerance
+      const whole =
+        ext.minorUnitTax &&
+        WHOLE_UNIT_CURRENCIES.has(valuesOf(model, 'BT-5')[0]?.value.trim() ?? '');
+      const unit = whole ? ONE : CENT;
+      const amounts = ext.minorUnitTax ? Math.max(1, counted) : counted;
       const expectedTax =
-        rate && base ? round2(multiply(base, multiply(rate, PERCENT))) : undefined;
+        rate && base ? roundTo(multiply(base, multiply(rate, PERCENT)), whole ? 0 : 2) : undefined;
+      const fits = (a: Decimal, b: Decimal) =>
+        compareDecimal(abs(subtract(a, b)), multiply(unit, { units: BigInt(amounts), scale: 0 })) <=
+        0;
       checks.push({
         id: 'BR-FXEXT-S-09b',
-        ok:
-          expectedTax && tax && linesKnown && !ambiguous
-            ? close(tax, expectedTax, counted)
-            : undefined,
+        ok: expectedTax && tax && linesKnown && !ambiguous ? fits(tax, expectedTax) : undefined,
         values: [
           ['BT-116', base],
           ['BT-119', rate],

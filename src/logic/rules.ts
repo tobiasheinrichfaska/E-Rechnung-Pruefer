@@ -96,6 +96,8 @@ export const RULE_LABELS: Readonly<Record<string, string>> = {
     'Fälliger Betrag (BT-115) = BT-112 − Vorauszahlung (BT-113) + Rundung (BT-114) + Ausgleichsbeträge',
   'BR-FXEXT-S-09b':
     'Steuerbetrag (BT-117) = Bemessungsgrundlage (BT-116) × Steuersatz (BT-119), Abweichung bis 0,01 je Betrag',
+  S09B_MINOR_UNIT:
+    'Steuerbetrag (BT-117) = Bemessungsgrundlage (BT-116) × Steuersatz (BT-119), Abweichung bis zur kleinsten Währungseinheit je Betrag, mindestens eine',
   BREAKDOWN_EXTENDED:
     'Bemessungsgrundlage (BT-116) = Positionen + Zuschläge + Logistikkosten − Nachlässe dieser Kategorie und dieses Satzes, Abweichung bis 0,01 je Betrag',
 };
@@ -697,7 +699,10 @@ export function checkRules(model: InvoiceModel, options: RulesOptions = {}): Rul
     // F29: the FeRD rules, BR-CO-14 after the sums of the document as in the Schematron
     const extended = checkExtendedRules(model, options.extended).map((c): RuleResult => ({
       id: c.id,
-      label: RULE_LABELS[c.id] ?? RULE_LABELS.BREAKDOWN_EXTENDED ?? c.id,
+      label:
+        c.id === 'BR-FXEXT-S-09b' && options.extended?.minorUnitTax
+          ? (RULE_LABELS.S09B_MINOR_UNIT ?? c.id)
+          : (RULE_LABELS[c.id] ?? RULE_LABELS.BREAKDOWN_EXTENDED ?? c.id),
       ...(c.breakdown
         ? {
             occurrence: fill(TEXTS.ruleOccurrence, {

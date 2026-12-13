@@ -25,6 +25,7 @@ export interface ProfileEntry {
    * The profile's own schema instead of the one of its syntax (FeRD EXTENDED goes beyond CII D16B).
    * `entry` is a key of SCHEMA_ENTRIES (src/io/schemas.ts); without one the profile needs a schema
    * the tool does not have, and the check is left out instead of risking a false "Formatfehler".
+   * `{version}` in the label is the Factur-X version of the chosen state (stand.ts).
    */
   ownSchema?: {
     entry?:
@@ -68,7 +69,7 @@ export const PROFILES: readonly ProfileEntry[] = [
     profile: 'MINIMUM',
     einordnung: 'keineERechnung',
     source: 'FeRD ZUGFeRD 2.5.2 Musterrechnungen (Infopaket vom 04.08.2026)',
-    ownSchema: { entry: 'facturxMinimum', label: 'Factur-X 1.09.2 MINIMUM (FeRD)' },
+    ownSchema: { entry: 'facturxMinimum', label: 'Factur-X {version} MINIMUM (FeRD)' },
     checked: true,
   },
   {
@@ -78,7 +79,7 @@ export const PROFILES: readonly ProfileEntry[] = [
     profile: 'BASIC WL',
     einordnung: 'keineERechnung',
     source: 'FeRD ZUGFeRD 2.5.2 Musterrechnungen (Infopaket vom 04.08.2026)',
-    ownSchema: { entry: 'facturxBasicWl', label: 'Factur-X 1.09.2 BASIC WL (FeRD)' },
+    ownSchema: { entry: 'facturxBasicWl', label: 'Factur-X {version} BASIC WL (FeRD)' },
     checked: true,
   },
   // ZUGFeRD 2.0/2.0.1 identifiers, still allowed by code list 1 of the FeRD package 2.5.2. MINIMUM
@@ -135,7 +136,7 @@ export const PROFILES: readonly ProfileEntry[] = [
     profile: 'BASIC',
     einordnung: 'eRechnung',
     source: 'FeRD ZUGFeRD 2.5.2 Musterrechnungen (Infopaket vom 04.08.2026)',
-    ownSchema: { entry: 'facturxBasic', label: 'Factur-X 1.09.2 BASIC (FeRD)' },
+    ownSchema: { entry: 'facturxBasic', label: 'Factur-X {version} BASIC (FeRD)' },
     checked: true,
   },
   {
@@ -146,7 +147,7 @@ export const PROFILES: readonly ProfileEntry[] = [
     einordnung: 'eRechnung',
     source: 'FeRD ZUGFeRD 2.5.2 Musterrechnungen (Infopaket vom 04.08.2026)',
     // Step 2a: the EXTENDED schema of Factur-X 1.09.2 / ZUGFeRD 2.5.2 (FeRD, Apache-2.0)
-    ownSchema: { entry: 'facturxExtended', label: 'Factur-X 1.09.2 EXTENDED (FeRD)' },
+    ownSchema: { entry: 'facturxExtended', label: 'Factur-X {version} EXTENDED (FeRD)' },
     ownRules: true,
     checked: true,
   },
@@ -214,7 +215,7 @@ export const PROFILES: readonly ProfileEntry[] = [
     source: 'CEN-Beispiele 1.3.17; Übergabe 2026-11-13',
     // F28: CII with this identifier against the Factur-X EN16931 schema (UBL keeps UBL 2.1);
     // all 12 official CEN/KoSIT CII files and the 25 FeRD samples with it pass (2026-11-14)
-    ownSchema: { entry: 'facturxEn16931', label: 'Factur-X 1.09.2 EN16931 (FeRD)' },
+    ownSchema: { entry: 'facturxEn16931', label: 'Factur-X {version} EN16931 (FeRD)' },
     checked: true,
   },
   {

@@ -19,6 +19,19 @@ export const TEXTS = {
     'Technische Erstprüfung, keine steuerliche Prüfung: Das Tool liest nur die Daten der Datei und beurteilt nicht, ob die Rechnung steuerlich richtig ist. Maßgeblich sind die Daten in der XML. Bei Fragen wenden Sie sich an Ihre Kanzlei.',
   fixedNoticeGeneral:
     'Technische Erstprüfung, keine steuerliche Prüfung: Das Tool liest nur die Daten der Datei und beurteilt nicht, ob die Rechnung steuerlich richtig ist. Bei Fragen wenden Sie sich an Ihre Kanzlei.',
+  // The choice of the rules (Tobias 2026-12-13), stand.ts
+  standLegend: 'Nach welchem Stand prüfen?',
+  standName: {
+    heute: 'Stand heute',
+    ab2027: 'Stand 04.01.2027',
+  },
+  standNote: {
+    heute:
+      'Geprüft wird nach den heutigen Formaten (ZUGFeRD 2.5.2 / Factur-X 1.09.2). Ab dem 04.01.2027 gelten neue Formate (ZUGFeRD 2.6 / Factur-X 1.10): Solche Rechnungen prüfen Sie mit „Stand 04.01.2027“.',
+    ab2027:
+      'Geprüft wird nach den neuen Formaten (ZUGFeRD 2.6 / Factur-X 1.10), die ab dem 04.01.2027 gelten.',
+  },
+  checkedStand: 'Geprüft nach: {stand}',
   // G-6: what the tool shows, before a file is chosen
   introPoints: [
     'ob es eine E-Rechnung ist,',

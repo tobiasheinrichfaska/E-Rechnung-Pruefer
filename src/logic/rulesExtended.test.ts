@@ -89,6 +89,36 @@ describe('FeRD rules for Factur-X EXTENDED (F29)', () => {
     expect(statusOf(model({ 'BT-112': '172.60' }))['BR-FXEXT-CO-15']).toBe(false);
   });
 
+  it('rounds the tax to the minor unit of the currency from Factur-X 1.10.0', () => {
+    // 145 at 19 % is 27.55; in a currency without decimals the tax is 28, one unit of tolerance
+    const yen = (tax: string) =>
+      model(
+        {},
+        {
+          'BT-5': 'JPY',
+          'BG-23': [{ 'BT-116': '145', 'BT-117': tax, 'BT-118': 'S', 'BT-119': '19' }],
+        },
+      );
+    const newer = { ...EXT, minorUnitTax: true };
+    expect(statusOf(yen('28'), EXT)['BR-FXEXT-S-09b']).toBe(false);
+    expect(statusOf(yen('28'), newer)['BR-FXEXT-S-09b']).toBe(true);
+    expect(statusOf(model(), newer)['BR-FXEXT-S-09b']).toBe(true);
+  });
+
+  it('allows at least one unit where no amount carries the rate, from Factur-X 1.10.0', () => {
+    const alone = model(
+      {},
+      {
+        'BG-20': [],
+        'BG-25': [],
+        'BG-23': [{ 'BT-116': '100.00', 'BT-117': '19.01', 'BT-118': 'S', 'BT-119': '19' }],
+      },
+    );
+    const none = { lineStatus: [], logistics: [], adjustments: [] };
+    expect(statusOf(alone, none)['BR-FXEXT-S-09b']).toBe(false);
+    expect(statusOf(alone, { ...none, minorUnitTax: true })['BR-FXEXT-S-09b']).toBe(true);
+  });
+
   it('adds the financial adjustments to the amount due', () => {
     const adjusted = { ...EXT, adjustments: ['-2.55'] };
     expect(statusOf(model({ 'BT-115': '170.00' }), adjusted)['BR-FXEXT-CO-16']).toBe(true);

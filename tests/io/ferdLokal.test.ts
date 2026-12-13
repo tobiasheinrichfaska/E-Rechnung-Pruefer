@@ -12,9 +12,12 @@ import { rulesOf, verdictOf } from '../../src/logic/verdict';
 // BASIC WL "keine E-Rechnung", all others recognised; no problem against the schema of its profile
 // (F28: each Factur-X profile its own FeRD schema, XRECHNUNG CII D16B as KoSIT); Pflichtangaben
 // built; no possible irregularity in the amounts (EXTENDED by the FeRD rules, F29).
-const ROOT = new URL('../fixtures/lokal/ferd/', import.meta.url);
-const root = decodeURIComponent(ROOT.pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-const present = existsSync(root);
+// Both FeRD packages: 2.5.2 (`ferd/`, today's state) and 2.6 (`ferd-2.6/`, state from 2027). The
+// samples of 2.5.2 must also pass the newer state, which is meant to stay compatible.
+const folder = (name: string) => {
+  const url = new URL(`../fixtures/lokal/${name}/`, import.meta.url);
+  return decodeURIComponent(url.pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+};
 
 function pdfs(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -25,15 +28,31 @@ function pdfs(dir: string): string[] {
 }
 
 const load = () => Promise.resolve(pdfjs as unknown as PdfJsLike);
-const files = present ? pdfs(root).map((path) => path.slice(root.length)) : [];
 
-describe.skipIf(!present)('FeRD ZUGFeRD 2.5.2 sample invoices (local only)', () => {
+describe.each([
+  { samples: 'ferd', stand: 'heute', version: '1.09.2' },
+  { samples: 'ferd', stand: 'ab2027', version: '1.10.0' },
+  { samples: 'ferd-2.6', stand: 'ab2027', version: '1.10.0' },
+] as const)('FeRD samples $samples, state $stand (local only)', ({ samples, stand, version }) => {
+  const root = folder(samples);
+  const present = existsSync(root);
+  const files = present ? pdfs(root).map((path) => path.slice(root.length)) : [];
+  if (!present) {
+    it.skip('the private sample folder is missing', () => undefined);
+    return;
+  }
+
   it('finds the samples', () => {
     expect(files.length).toBeGreaterThan(50);
   });
 
   it.each(files)('%s', async (file) => {
-    const analysis = await analyzeFile(file, new Uint8Array(readFileSync(join(root, file))), load);
+    const analysis = await analyzeFile(
+      file,
+      new Uint8Array(readFileSync(join(root, file))),
+      load,
+      stand,
+    );
     const verdict = verdictOf(analysis);
     expect(analysis.problem).toBeUndefined();
     expect(analysis.invoices).toHaveLength(1);
@@ -42,11 +61,11 @@ describe.skipIf(!present)('FeRD ZUGFeRD 2.5.2 sample invoices (local only)', () 
     expect(schema?.checked).toBe(true);
     // F28: each profile against its own FeRD schema (XRECHNUNG: CII D16B, as KoSIT)
     const own: Record<string, string> = {
-      '0': 'Factur-X 1.09.2 MINIMUM (FeRD)',
-      '1': 'Factur-X 1.09.2 BASIC WL (FeRD)',
-      '2': 'Factur-X 1.09.2 BASIC (FeRD)',
-      '3': 'Factur-X 1.09.2 EN16931 (FeRD)',
-      '4': 'Factur-X 1.09.2 EXTENDED (FeRD)',
+      '0': `Factur-X ${version} MINIMUM (FeRD)`,
+      '1': `Factur-X ${version} BASIC WL (FeRD)`,
+      '2': `Factur-X ${version} BASIC (FeRD)`,
+      '3': `Factur-X ${version} EN16931 (FeRD)`,
+      '4': `Factur-X ${version} EXTENDED (FeRD)`,
       '5': 'UN/CEFACT CII D16B',
     };
     expect({ file, schema: schema?.schema }).toEqual({ file, schema: own[file[0] ?? ''] });

@@ -43,6 +43,8 @@ export interface ExtendedAmounts {
   logistics: { amount: string; category: string; rate: string }[];
   /** Financial adjustments (SpecifiedFinancialAdjustment/ActualAmount), as written */
   adjustments: string[];
+  /** BR-FXEXT-S-09b rounds to the minor unit of the currency (Factur-X 1.10.0, stand.ts) */
+  minorUnitTax?: boolean;
 }
 
 export interface InvoicePart {

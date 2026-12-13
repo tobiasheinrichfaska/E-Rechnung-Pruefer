@@ -11,7 +11,8 @@ import {
   xsdValidator,
 } from '../../src/io/xml';
 import type { XmlProblem } from '../../src/io/xml';
-import { SCHEMA_ENTRIES, SCHEMA_FILES } from '../../src/io/schemas';
+import { SCHEMA_ENTRIES, SCHEMA_FILES, facturxEntries } from '../../src/io/schemas';
+import { STANDS, STAND_IDS } from '../../src/logic/stand';
 
 const CEN = new URL('../fixtures/offiziell/cen/', import.meta.url);
 const fixture = (name: string) => new Uint8Array(readFileSync(new URL(name, CEN)));
@@ -90,7 +91,10 @@ describe('readXml', () => {
 describe('XSD validation from bundled schemas', () => {
   it('bundles the UBL 2.1 and CII D16B schemas', () => {
     expect(Object.keys(SCHEMA_FILES)).toEqual(
-      expect.arrayContaining(Object.values(SCHEMA_ENTRIES)),
+      expect.arrayContaining([
+        ...Object.values(SCHEMA_ENTRIES),
+        ...STAND_IDS.flatMap((id) => Object.values(facturxEntries(STANDS[id].facturx))),
+      ]),
     );
   });
 
@@ -160,13 +164,9 @@ describe('schemaProblems (own collector of the schema messages)', () => {
     '$1',
   );
   const PROFILES = [
-    'ciiD16B',
-    'facturxMinimum',
-    'facturxBasicWl',
-    'facturxBasic',
-    'facturxEn16931',
-    'facturxExtended',
-  ] as const;
+    SCHEMA_ENTRIES.ciiD16B,
+    ...STAND_IDS.flatMap((id) => Object.values(facturxEntries(STANDS[id].facturx))),
+  ];
 
   /** What the public API reports, in the form schemaProblems gives. */
   function reference(doc: XmlDocument, validator: XsdValidator): XmlProblem[] {
@@ -229,6 +229,7 @@ describe('schemaProblems (own collector of the schema messages)', () => {
       ...xmlFiles(join(FIXTURES, 'offiziell')),
       // the FeRD samples where the private repo is attached
       ...xmlFiles(join(FIXTURES, 'lokal', 'ferd')),
+      ...xmlFiles(join(FIXTURES, 'lokal', 'ferd-2.6')),
     ];
     let compared = 0;
     let withProblems = 0;
@@ -240,7 +241,7 @@ describe('schemaProblems (own collector of the schema messages)', () => {
         const root = rootOf(result.doc).name;
         const entries =
           root === 'CrossIndustryInvoice'
-            ? PROFILES.map((p) => SCHEMA_ENTRIES[p])
+            ? PROFILES
             : root === 'Invoice'
               ? [SCHEMA_ENTRIES.ublInvoice]
               : root === 'CreditNote'
@@ -263,12 +264,12 @@ describe('schemaProblems (own collector of the schema messages)', () => {
     expect(differing).toEqual([]);
     expect(compared).toBeGreaterThan(1000);
     expect(withProblems).toBeGreaterThan(500);
-  }, 60_000);
+  }, 180_000);
 
   it('keeps every message without a limit, and counts beyond it', () => {
     const text = new TextDecoder().decode(fixture('CII_example1.xml'));
     const doc = read(encode(text.replaceAll('<ram:ID>', '<ram:Unbekannt/><ram:ID>')));
-    const validator = xsdValidator(SCHEMA_ENTRIES.facturxBasic, SCHEMA_FILES);
+    const validator = xsdValidator(facturxEntries('1.09.2').facturxBasic, SCHEMA_FILES);
     const all = reference(doc, validator);
     expect(all.length).toBeGreaterThan(20);
     expect(schemaProblems(doc, validator)).toEqual({ problems: all, count: all.length });

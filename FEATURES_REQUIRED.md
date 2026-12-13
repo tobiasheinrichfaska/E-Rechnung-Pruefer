@@ -43,6 +43,10 @@
 - [x] **Testseite der Testfassung** (seit 0.10.0 der gemeinsame Testrahmen aus `Testumgebung`) — alle Handtests neben dem Tool (am Handy zwei Reiter); je Test „Bestanden“ / „Nicht bestanden“ mit Schritten und Grund aus fester Liste, **kein Textfeld**; die Zeit misst die Seite selbst; „Bericht senden“ an `/_zugang/bericht` im Format `testbericht/1` mit `app`, Version, Stand und allen Handtests; „App neu starten“ und „App vollständig zurücksetzen“ mit Rückfrage; nur die Testfassung darf verbinden (`connect-src 'self'`); die öffentliche Fassung enthält nichts vom Rahmen
 - [x] **GitHub-Prüfung „Tests“** — Typen, Lint, Format, Unit-Tests und E2E in drei Browsern; jeder Upload wartet darauf
 
+- [x] **Zwei Stände** — „Stand heute“ (Voreinstellung, mit Hinweis auf die neuen Formate ab dem 04.01.2027) und
+      „Stand 04.01.2027“ (ZUGFeRD 2.6 / Factur-X 1.10); Umschalten prüft dieselbe Datei erneut; das Ergebnis
+      und der kopierte Text nennen den Stand
+
 ## Rahmen
 
 - [x] **Keine Netzwerkanfrage, kein Speicherzugriff außer dem gemerkten Zugangshinweis** — E2E zählt beides: null bis auf genau diesen Schlüssel (Spion mit Selbsttest, Nachprüfung der Speicher nach jedem Test); ESLint lässt `localStorage` nur in `src/io/accessStore.ts` zu (Regressionstest)

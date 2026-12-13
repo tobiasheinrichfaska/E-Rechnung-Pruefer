@@ -33,3 +33,17 @@ geöffnet.
      liest nur die XML; wir prüfen dann, ob die Angabe dort wirklich fehlt oder ob das Tool sie
      übersieht.
 5. Nehmen Sie die nächste Rechnung und beginnen Sie wieder bei Schritt 1.
+
+## Stand heute und Stand 04.01.2027
+
+**Vorher:** Das Tool ist geöffnet, oben ist **Stand heute** gewählt.
+
+1. Prüfen Sie eine Rechnung eines Lieferanten.
+   - **Danach:** Unter „Geprüfte Datei“ steht „Geprüft nach: Stand heute“. Über dem Auswahlfeld steht
+     der Satz zu den neuen Formaten ab dem 04.01.2027.
+2. Wählen Sie oben **Stand 04.01.2027**.
+   - **Danach:** Dieselbe Datei wird ohne neues Auswählen noch einmal geprüft, darunter steht „Geprüft
+     nach: Stand 04.01.2027“. Bei einer heute fehlerfreien Rechnung ändert sich am Ergebnis nichts.
+3. Wählen Sie wieder **Stand heute** und klicken Sie auf **Ergebnis als Text kopieren**. Fügen Sie
+   den Text in eine leere Notiz ein.
+   - **Danach:** Der Text nennt „Geprüft nach: Stand heute“.
